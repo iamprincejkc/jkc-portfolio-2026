@@ -16,7 +16,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Search 1,773 free public APIs across 51 categories. Filter by what they need from you - no key, HTTPS, CORS - and find the ones you can call straight from a page.',
+        'Search 1,773 free public APIs across 51 categories. Filter by what they need - no key, HTTPS, CORS - and find ones you can call from a page.',
     },
   ],
   link: [

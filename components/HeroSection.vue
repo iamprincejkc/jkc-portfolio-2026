@@ -1,9 +1,36 @@
 <script setup lang="ts">
 import { useNuxtApp } from 'nuxt/app'
 import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { cebuTime, type CebuTime } from '~/utils/cebu-time'
+import { HELLO_SKIP_EVENT, helloLiftIn } from '~/utils/hello'
 
 const heroRef = ref<HTMLElement | null>(null)
 const tilesRef = ref<HTMLElement | null>(null)
+const nameRef = ref<HTMLElement | null>(null)
+const portraitRef = ref<HTMLElement | null>(null)
+
+/** The name, one element per letter so each can rise and react on its own. */
+const NAME_LINES = [
+  { text: 'Jan', accent: false },
+  { text: 'Kevin', accent: true },
+]
+/** Set once the letters have risen, which lifts their line masks. */
+const nameRevealed = ref(false)
+
+/*
+ * The live line under the eyebrow. Client-only: the page is prerendered, so
+ * whatever time the build ran at would otherwise be baked into the HTML and
+ * then flicker to the real one on hydration.
+ */
+const now = ref<CebuTime | null>(null)
+let clockTimer: ReturnType<typeof setInterval> | undefined
+
+/** The scroll-driven shatter; its `progress` (0-1) says how far apart the face is. */
+let shatterTrigger: { kill: (revert?: boolean) => void; progress: number } | null = null
+
+useLetterSwell(nameRef)
+// The face stops reacting once scrolling has started taking it apart.
+useTileRipple(portraitRef, 12, 16, () => (shatterTrigger?.progress ?? 0) < 0.03)
 
 const COLS = 12
 const ROWS = 16
@@ -60,7 +87,10 @@ const offsets: TileOffset[] = tiles.map((i) => {
   }
 })
 
-let shatterTrigger: { kill: (revert?: boolean) => void } | null = null
+onMounted(() => {
+  now.value = cebuTime(new Date())
+  clockTimer = setInterval(() => (now.value = cebuTime(new Date())), 15_000)
+})
 
 onMounted(() => {
   const { $gsap, $ScrollTrigger } = useNuxtApp() as any
@@ -90,15 +120,43 @@ onMounted(() => {
    */
   $gsap.set(tileEls, { x: 0, y: 0, rotation: 0, scale: 1.02, opacity: 1 })
 
+  /*
+   * The entrance. On a first visit it waits for the greeting curtain to start
+   * lifting (or for the visitor to skip it), so the letters rise into view as
+   * the curtain clears rather than finishing unseen underneath it.
+   */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduced) {
+    // Everything simply present: no rise, no fade, and no shatter below.
+    nameRevealed.value = true
+    return
+  }
+
   const els = heroRef.value.querySelectorAll('[data-hero-reveal]')
-  $gsap.from(els, {
-    y: 40,
-    opacity: 0,
-    duration: 1.1,
-    ease: 'expo.out',
-    stagger: 0.08,
-    delay: 0.15,
-  })
+  const chars = nameRef.value?.querySelectorAll('[data-char]') ?? []
+  const wait = helloLiftIn()
+  const entrance = $gsap
+    .timeline({ paused: true, onComplete: () => (nameRevealed.value = true) })
+    .from(chars, {
+      yPercent: 115,
+      rotate: 8,
+      duration: 1.2,
+      ease: 'expo.out',
+      stagger: 0.045,
+    })
+    .from(els, { y: 40, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 }, 0.2)
+
+  if (wait > 0) {
+    const go = () => {
+      window.removeEventListener(HELLO_SKIP_EVENT, go)
+      startCall.kill()
+      entrance.play()
+    }
+    const startCall = $gsap.delayedCall(wait + 0.05, go)
+    window.addEventListener(HELLO_SKIP_EVENT, go)
+  } else {
+    entrance.delay(0.15).play()
+  }
 
   /*
    * Coming apart is tied to scroll rather than to the pointer, so it happens
@@ -154,6 +212,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   shatterTrigger?.kill()
+  clearInterval(clockTimer)
 })
 </script>
 <template>
@@ -164,6 +223,17 @@ onBeforeUnmount(() => {
     <!-- Top-left: portfolio label -->
     <div class="hero__corner hero__corner--tl" data-hero-reveal>
       <p class="eyebrow">Portfolio · 2026</p>
+      <p class="hero__now">
+        <span class="hero__pulse" aria-hidden="true" />
+        <template v-if="now">
+          <span class="text-primary">
+            {{ now.hour }}<span class="hero__colon" aria-hidden="true">:</span>{{ now.minute }} {{ now.meridiem }}
+            in Cebu
+          </span>
+          <span class="hero__status">&middot; {{ now.status }}</span>
+        </template>
+        <span v-else class="text-primary">Cebu City, Philippines</span>
+      </p>
     </div>
 
     <!-- Top-right: meta + Spotify -->
@@ -173,8 +243,8 @@ onBeforeUnmount(() => {
 
       <p class="text-text-muted text-sm mt-6">Currently</p>
       <p class="text-lg">
-        Software Engineer<br />
-        <span class="text-text-muted">@ OSL International</span>
+        Senior Software Engineer<br />
+        <span class="text-text-muted">@ AXIALINK</span>
       </p>
 
       <!--
@@ -190,9 +260,28 @@ onBeforeUnmount(() => {
 
     <!-- Center stage: name on left, portrait centered -->
     <div class="hero__stage">
-      <h1 class="hero__name" data-hero-reveal>
-        <span class="block">Jan</span>
-        <span class="block italic text-accent">Kevin</span>
+      <!--
+        One span per letter, so each can rise out of its line on arrival and
+        swell when the pointer comes near. The letters are hidden from screen
+        readers and the name is given once, whole, beside them - otherwise it
+        would be read out as eight separate characters.
+      -->
+      <h1
+        ref="nameRef"
+        class="hero__name"
+        :class="{ 'is-revealed': nameRevealed }"
+        data-cursor="invert"
+      >
+        <span class="sr-only">Jan Kevin</span>
+        <span
+          v-for="line in NAME_LINES"
+          :key="line.text"
+          class="hero__line"
+          :class="{ 'hero__line--accent': line.accent }"
+          aria-hidden="true"
+        >
+          <span v-for="(ch, i) in line.text" :key="i" class="hero__char" data-char>{{ ch }}</span>
+        </span>
       </h1>
 
       <!--
@@ -206,7 +295,14 @@ onBeforeUnmount(() => {
         effect now, so this is a picture rather than a control, and it should
         not advertise itself as something to click.
       -->
-      <div class="hero__portrait" role="img" aria-label="Jan Kevin" data-hero-reveal>
+      <div
+        ref="portraitRef"
+        class="hero__portrait"
+        role="img"
+        aria-label="Jan Kevin"
+        data-hero-reveal
+        data-cursor-label="Poke"
+      >
         <img src="/images/main.webp" alt="" class="sizer" aria-hidden="true" />
         <div ref="tilesRef" class="tile-grid">
           <div
@@ -257,16 +353,27 @@ onBeforeUnmount(() => {
 }
 .hero__corner--tl { top: 5rem; left: 0; }
 .hero__corner--tr { top: 5rem; right: 0; text-align: right; }
-.hero__corner--bl { bottom: 5rem; left: 0; }
+/*
+ * Sits on top of the marquee rather than behind it: the marquee's line is
+ * `clamp(48px, 9vw, 140px)` tall (MarqueeRow.vue) and starts 1rem up from
+ * the bottom, so this clears it by that plus a gap.
+ */
+.hero__corner--bl { bottom: calc(clamp(48px, 9vw, 140px) + 1.5rem); left: 0; }
 
 @media (min-width: 1024px) {
   .hero__corner { padding: 3rem; }
 }
 
+/*
+ * The stage is the viewport minus the section's own padding, so the whole
+ * hero - name, face, titles and marquee - is exactly one screen. At a full
+ * 100dvh the section ran 8rem past the fold and the first view cut the
+ * marquee and the rotating titles in half, on top of each other.
+ */
 .hero__stage {
   position: relative;
   width: 100%;
-  height: 100dvh;
+  height: calc(100dvh - 8rem);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -280,7 +387,11 @@ onBeforeUnmount(() => {
   z-index: 3;
   font-family: 'Melodrama', 'General Sans', serif;
   font-weight: 500;
-  font-size: clamp(56px, 9vw, 132px);
+  /*
+   * Bounded by height as well as width: on a short laptop screen (1366x768)
+   * a width-only size pressed the rotating titles up against "Kevin".
+   */
+  font-size: clamp(56px, min(9vw, 14vh), 132px);
   line-height: 0.92;
   letter-spacing: -0.03em;
   color: #fafafa;
@@ -288,6 +399,91 @@ onBeforeUnmount(() => {
 }
 @media (min-width: 1024px) {
   .hero__name { left: 3rem; }
+}
+
+/*
+ * Each line is a mask the letters rise out of. The padding gives the italic
+ * overhang and the descenders room inside the clip; the negative margin takes
+ * that room back out of the layout. Once the letters are up the mask comes
+ * off, so a letter lifted by the pointer is never cut off at the top.
+ */
+.hero__line {
+  display: block;
+  overflow: clip;
+  padding: 0 0.14em 0.1em 0;
+  margin: 0 -0.14em -0.1em 0;
+}
+
+.hero__name.is-revealed .hero__line {
+  overflow: visible;
+}
+
+.hero__line--accent {
+  font-style: italic;
+}
+
+/* `--heat` (0-1) is set by useLetterSwell as the pointer comes near. */
+.hero__char {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  color: #fafafa;
+  color: color-mix(in srgb, var(--color-accent) calc(var(--heat, 0) * 100%), #fafafa);
+}
+
+.hero__line--accent .hero__char {
+  color: var(--color-accent);
+  color: color-mix(in srgb, #fafafa calc(var(--heat, 0) * 100%), var(--color-accent));
+}
+
+/* The live "9:14 PM in Cebu" line. */
+.hero__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.875rem;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__pulse {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.hero__pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: hero-pulse 2.4s cubic-bezier(0.19, 1, 0.22, 1) infinite;
+}
+
+.hero__colon {
+  animation: hero-blink 2s steps(1, end) infinite;
+}
+
+@keyframes hero-pulse {
+  from { transform: scale(1); opacity: 0.7; }
+  70%, to { transform: scale(3.2); opacity: 0; }
+}
+
+@keyframes hero-blink {
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__pulse::after,
+  .hero__colon {
+    animation: none;
+  }
 }
 
 /* ===== Portrait as a tile grid =====
@@ -429,8 +625,14 @@ onBeforeUnmount(() => {
   }
 
   /* Name back to normal flow, full width above portrait */
+  /*
+   * Relative rather than static: useLetterSwell measures each letter from
+   * its offsetParent, which has to be the name itself.
+   */
   .hero__name {
-    position: static;
+    position: relative;
+    left: auto;
+    top: auto;
     transform: none;
     max-width: 100%;
     font-size: clamp(48px, 12vw, 84px);

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PORTFOLIO_NAV, TOOLS_NAV } from '~/utils/site-nav'
+
 const year = new Date().getFullYear()
 </script>
 
@@ -7,16 +9,15 @@ const year = new Date().getFullYear()
     <div class="container-edge grid grid-cols-2 md:grid-cols-4 gap-6 items-end">
       <div>
         <p class="font-display text-3xl italic">JKC</p>
-        <p class="text-xs text-text-muted mt-1">© {{ year }} — All rights reserved</p>
+        <p class="text-xs text-text-muted mt-1">© {{ year }} - All rights reserved</p>
       </div>
 
       <div class="text-sm">
         <p class="eyebrow mb-2">Menu</p>
         <ul class="space-y-1">
-          <li><a href="#work" class="tap-safe hover:text-accent transition-colors">Work</a></li>
-          <li><a href="#about" class="tap-safe hover:text-accent transition-colors">About</a></li>
-          <li><a href="#contact" class="tap-safe hover:text-accent transition-colors">Contact</a></li>
-          <li><NuxtLink to="/qr-generator/" class="tap-safe hover:text-accent transition-colors">QR generator</NuxtLink></li>
+          <li v-for="l in [...PORTFOLIO_NAV, ...TOOLS_NAV]" :key="l.to">
+            <NuxtLink :to="l.to" class="tap-safe hover:text-accent transition-colors">{{ l.label }}</NuxtLink>
+          </li>
         </ul>
       </div>
 

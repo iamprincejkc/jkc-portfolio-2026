@@ -25,6 +25,10 @@ type Name =
   | 'facebook'
   | 'whatsapp'
   | 'plus'
+  | 'refresh'
+  | 'menu'
+  | 'close'
+  | 'bolt'
 
 const props = withDefaults(defineProps<{ name: Name; size?: number }>(), { size: 20 })
 
@@ -40,6 +44,10 @@ const LINE: Partial<Record<Name, string[]>> = {
   'arrow-right': ['M5 12h14', 'm12 5 7 7-7 7'],
   'arrow-up-right': ['M7 7h10v10', 'M7 17 17 7'],
   check: ['M20 6 9 17l-5-5'],
+  refresh: ['M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16', 'M8 16H3v5'],
+  menu: ['M4 7h16', 'M4 12h16', 'M4 17h16'],
+  close: ['M18 6 6 18', 'm6 6 12 12'],
+  bolt: ['M13 2 3 14h9l-1 8 10-12h-9l1-8Z'],
   plus: ['M12 5v14', 'M5 12h14'],
   mail: ['M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'],
   phone: [

@@ -145,6 +145,7 @@ async function submit(e: Event) {
 
           <button
             type="submit"
+            data-magnetic
             :disabled="status === 'sending'"
             class="inline-flex items-center gap-3 mt-4 px-8 py-4 bg-primary text-text-inverse rounded-full font-medium hover:bg-accent transition-colors duration-normal disabled:opacity-50"
           >

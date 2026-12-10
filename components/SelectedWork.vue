@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
     <div class="container-edge work__outro">
       <p class="eyebrow">End of reel</p>
       <p class="font-display work__outro-line">Got something worth filming?</p>
-      <a href="#contact" class="work__outro-cta">Start a project <span aria-hidden="true">→</span></a>
+      <a href="#contact" class="work__outro-cta" data-magnetic>Start a project <span aria-hidden="true">→</span></a>
     </div>
 
     <WorkTimeline

@@ -239,6 +239,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     </div>
 
     <div class="qr-shell">
+      <!-- The page's one heading, for search engines and screen readers; the tool bar shows the name visually. -->
+      <h1 class="sr-only">Free QR code generator</h1>
       <div class="qr-centre">
         <QrPreview :scene="scene" :placeholder="!hasContent" />
 

@@ -52,11 +52,11 @@ export const PROBLEMS: Problem[] = [
   },
   {
     title: 'You answer the same questions all day',
-    body: '"How much?" "Are you open today?" "Where are you?" One clear page answers them before anyone has to ask, and sends the serious ones straight to your Messenger.',
+    body: '"How much?" "Are you open today?" "Where are you?" One clear website answers them before anyone has to ask, and sends the serious ones straight to your inbox.',
   },
 ]
 
-export type ServiceIcon = 'layout' | 'messenger' | 'calendar' | 'search' | 'database' | 'shield'
+export type ServiceIcon = 'layout' | 'refresh' | 'calendar' | 'search' | 'database' | 'shield'
 
 export interface Service {
   icon: ServiceIcon
@@ -70,16 +70,16 @@ export interface Service {
 export const SERVICES: Service[] = [
   {
     icon: 'layout',
-    title: 'Landing pages that bring in customers',
-    body: 'One fast page with everything a customer needs to choose you: what you offer, photos, location, hours, and one clear button to message or call.',
+    title: 'Websites, designed and built for you',
+    body: 'A website made for your business, not a template: what you offer, photos, location and hours, with one clear next step on every page.',
     points: ['Made for phones first', 'Loads fast, even on mobile data', 'HTTPS, no "Not secure" warning', 'Your own domain name'],
     featured: true,
   },
   {
-    icon: 'messenger',
-    title: 'Facebook and Messenger, connected',
-    body: 'Your website and your Facebook page linked both ways, with a Messenger button so every visitor is one tap away from a conversation with your page.',
-    points: ['A Messenger button that opens a chat with your page', 'Your website and Facebook page linked both ways', 'Meta Pixel to measure your Facebook ads', 'Contact forms that arrive in your email'],
+    icon: 'database',
+    title: 'Web platforms and business systems',
+    body: 'When a website is not enough: customer portals, booking and order systems, dashboards and internal tools, built the way I build them for companies in Japan and New Zealand.',
+    points: ['An admin panel you can update yourself', 'Customer accounts and portals', 'Inventory, sales and records', 'Connected to the tools you already use'],
     featured: true,
   },
   {
@@ -95,9 +95,9 @@ export const SERVICES: Service[] = [
     points: [],
   },
   {
-    icon: 'database',
-    title: 'Systems for growing businesses',
-    body: 'Inventory, point of sale, attendance and payroll, loan and pawn ledgers, client portals and admin dashboards. The same kind of systems I build for companies abroad.',
+    icon: 'refresh',
+    title: 'Redesigns of old websites',
+    body: 'An old, slow or broken site rebuilt to be fast, secure and easy to use on a phone, keeping the address and the Google ranking you already have.',
     points: [],
   },
   {
@@ -120,7 +120,8 @@ export interface Project {
 }
 
 /**
- * Real work, built or maintained by JKC at OSL International. Kept to the
+ * Real work, built or maintained by JKC at AXIALINK (formerly OSL
+ * International; the company was renamed, so the page uses the new name). Kept to the
  * pieces a business owner can open and judge for themselves.
  */
 export const PROJECTS: Project[] = [
@@ -221,6 +222,36 @@ export const SHOWCASE_REEL: [ShowcaseShot, ShowcaseShot, ShowcaseShot, ShowcaseS
   { slug: 'shiftbell-editor', app: 'Shiftbell', screen: 'Setting an alarm', top: '#a8a6a4' },
 ]
 
+/**
+ * The JGENTS clip on the home page (components/landing/JgentsVideo.vue), also
+ * described to search engines as a VideoObject (utils/landing/seo.ts).
+ *
+ * Recorded 2026-12-10 from JGENTS's demo mode (`?mock=1`), never the live
+ * office: the harness is `.local/readme-shots/video.mjs` in the JGENTS repo
+ * (Personal/habblaud). It aborts every call to the JGENTS server, so neither
+ * the owner's real sessions nor the private creature pack can reach a frame,
+ * and records the page's own paint frames over the Chrome DevTools protocol.
+ * Encoded like the work reel (scripts/record-work.mjs): H.264, veryslow,
+ * tune animation, CRF 28, faststart, no audio, 30 fps.
+ *   1280x720 330 KB, 768x432 186 KB, poster WebP 87 KB.
+ * Re-record: `node .local/readme-shots/video.mjs 16 22 2` with CAM_DX=-5
+ * CAM_DY=0.5, then the ffmpeg lines in that script's header.
+ */
+export const JGENTS_VIDEO = {
+  name: 'JGENTS: AI coding agents at work in a pixel-art office',
+  description:
+    'A 16-second screen recording of JGENTS, an app by Jan Kevin that shows every AI coding agent on a computer as a pixel-art character at a desk, with what each one is doing and when it needs its owner.',
+  src: '/videos/jgents.mp4',
+  mobile: '/videos/jgents-m.mp4',
+  poster: '/videos/jgents.webp',
+  width: 1280,
+  height: 720,
+  /** ISO 8601, for the VideoObject. */
+  duration: 'PT16S',
+  uploadDate: '2026-12-10',
+  repo: 'https://github.com/iamprincejkc/jgents',
+} as const
+
 export interface Step {
   title: string
   body: string
@@ -229,7 +260,7 @@ export interface Step {
 export const STEPS: Step[] = [
   {
     title: 'Tell me about your business',
-    body: 'Send a message through the form, email or Messenger. What you sell, who your customers are, and what you have today.',
+    body: 'Send a message through the form or by email. What you sell, who your customers are, and what you have today.',
   },
   {
     title: 'Get a plan and a free first draft',
@@ -241,7 +272,7 @@ export const STEPS: Step[] = [
   },
   {
     title: 'Launch, then I stay around',
-    body: 'I put it live on your domain, connect your Facebook page and Google profile, and show you how to update it.',
+    body: 'I put it live on your domain, link your Google profile and social pages, and show you how to update it.',
   },
 ]
 
@@ -257,11 +288,11 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'I already have a Facebook page. Why do I need a website?',
-    a: 'Keep the page, it is where your regulars are. A website is what new customers find on Google, it shows your services and location without the scrolling, and it makes you look established. The two work best linked together, which is exactly what I set up.',
+    a: 'Keep the page, it is where your regulars are. A website is what new customers find on Google, it shows your services and location without the scrolling, and it makes you look established. The two work best linked together, and I link them for you.',
   },
   {
     q: 'How long does it take?',
-    a: 'A landing page usually takes one to two weeks from the day you send your photos and details. A booking form, a Messenger button or the Meta Pixel adds a day or two. Bigger systems are planned with you in stages.',
+    a: 'A landing page usually takes one to two weeks from the day you send your photos and details. A booking form or an order form adds a few days. Bigger systems are planned with you in stages.',
   },
   {
     q: 'Will I pay for hosting every month?',
@@ -277,6 +308,6 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'Do you build bigger systems too?',
-    a: 'Yes. Most of my career has been business software: inventory, records, internal tools and customer portals for companies in Japan, New Zealand and the Philippines. If your business needs more than a website, we can talk about that.',
+    a: 'Yes. Most of my career has been business software: inventory, records, internal tools and customer portals for companies in Japan, New Zealand and the Philippines. Today I am a Senior Software Engineer at AXIALINK. If your business needs more than a website, we can talk about that.',
   },
 ]

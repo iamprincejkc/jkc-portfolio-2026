@@ -68,19 +68,20 @@ const more = SERVICES.filter((s) => !s.featured)
     <section id="top" class="lp-hero">
       <div class="lp-wrap lp-hero__grid">
         <div class="lp-hero__copy">
-          <p class="lp-eyebrow">Senior Software Engineer · Websites for small businesses</p>
+          <p class="lp-eyebrow">Senior Software Engineer · Web developer</p>
           <!--
             The H1 leads with "Websites": it is what the page offers and what
-            people search for, and the promise follows it.
+            people search for, and the promise follows it. Same words as the
+            share image (LANDING_SEO.socialTitle).
           -->
           <h1 class="lp-hero__title">
-            Websites that turn the people who find you on Facebook into
+            Websites built to win you new
             <span class="lp-serif lp-hero__accent">customers.</span>
           </h1>
           <p class="lp-hero__lead">
-            I build fast landing pages for small businesses, connected to your Facebook page and Messenger, so anyone who
-            finds you can see what you offer and message or call you in one tap. And when you need more, I build the
-            system behind it too.
+            I design and build fast, mobile-first websites for small businesses: what you offer, your prices and hours, and
+            an easy way to book, order or get in touch. Found on Google, secure, and yours to keep. And when you need
+            more, I build the web platform behind it too.
           </p>
           <div class="lp-hero__actions">
             <a href="#contact" class="lp-btn lp-btn--primary" @click="trackLanding({ event: 'cta_click', cta: 'hero_free_draft' })">
@@ -90,7 +91,7 @@ const more = SERVICES.filter((s) => !s.featured)
             <a href="#work" class="lp-btn lp-btn--ghost" @click="trackLanding({ event: 'cta_click', cta: 'hero_see_work' })">See my work</a>
           </div>
           <ul class="lp-hero__proof">
-            <li><LandingIcon name="check" :size="16" />5+ years building for companies in Japan, New Zealand and the Philippines</li>
+            <li><LandingIcon name="check" :size="16" />Senior Software Engineer at AXIALINK, 5+ years building for companies in Japan, New Zealand and the Philippines</li>
             <li><LandingIcon name="check" :size="16" />You deal with me directly, not an agency</li>
           </ul>
         </div>
@@ -117,12 +118,12 @@ const more = SERVICES.filter((s) => !s.featured)
     <section id="services" class="lp-section" aria-labelledby="services-title">
       <div class="lp-wrap">
         <p class="lp-eyebrow">What I can build for you</p>
-        <h2 id="services-title" class="lp-h2">From one page that gets you messages, to the <span class="lp-serif">system</span> that runs your shop.</h2>
-        <p class="lp-lead">Start small with a landing page linked to your Facebook. Add booking, Google and the rest when you are ready.</p>
+        <h2 id="services-title" class="lp-h2">From your first website, to the <span class="lp-serif">system</span> that runs your shop.</h2>
+        <p class="lp-lead">Start with a website that shows what you offer. Add booking, Google and the rest when you are ready.</p>
 
         <div class="lp-services">
           <article v-for="s in featured" :key="s.title" class="lp-card lp-card--featured">
-            <span class="lp-card__icon" :class="{ 'lp-card__icon--fb': s.icon === 'messenger' }"><LandingIcon :name="s.icon" :size="22" /></span>
+            <span class="lp-card__icon"><LandingIcon :name="s.icon" :size="22" /></span>
             <h3>{{ s.title }}</h3>
             <p>{{ s.body }}</p>
             <ul class="lp-card__points">
@@ -146,8 +147,8 @@ const more = SERVICES.filter((s) => !s.featured)
             <p class="lp-eyebrow">Work I've built</p>
             <h2 id="work-title" class="lp-h2">Real sites, used by real <span class="lp-serif">businesses</span> every day.</h2>
             <p class="lp-lead">
-              Websites and platforms I built and look after as a software engineer at OSL International. Open any of them and
-              judge for yourself.
+              Websites and platforms I built and look after as a software engineer at AXIALINK. Open any of them and judge
+              for yourself.
             </p>
           </div>
         </div>
@@ -179,6 +180,9 @@ const more = SERVICES.filter((s) => !s.featured)
 
     <!-- Own apps: a wall of phone screens and a hand that rides down it -->
     <LandingAppShowcase />
+
+    <!-- One of those apps, moving: JGENTS, recorded from its demo mode -->
+    <LandingJgentsVideo />
 
     <!-- How it works -->
     <section id="how" class="lp-section" aria-labelledby="how-title">
@@ -404,10 +408,6 @@ const more = SERVICES.filter((s) => !s.featured)
   border-radius: 14px;
   background: var(--lp-accent-soft);
   color: var(--lp-accent);
-}
-.lp-card__icon--fb {
-  background: color-mix(in srgb, var(--lp-fb) 12%, transparent);
-  color: var(--lp-fb);
 }
 .lp-card h3 {
   margin-top: 20px;

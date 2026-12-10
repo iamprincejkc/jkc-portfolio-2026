@@ -16,16 +16,18 @@ const config = useRuntimeConfig()
 const siteUrl = String(config.public.siteUrl ?? '').replace(/\/$/, '')
 
 const DESCRIPTION =
-  'Jan Kevin is a full-stack .NET and Angular developer in Cebu City, Philippines, with five years across RD Pawnshop, Fujitsu and OSL International.'
+  'Jan Kevin is a Senior Software Engineer at AXIALINK in Cebu City, Philippines: five years of .NET and Angular across RD Pawnshop, Fujitsu and AXIALINK.'
 
-useHead({ title: 'About - Jan Kevin' })
+const TITLE = 'My story - Jan Kevin, Senior Software Engineer'
+
+useHead({ title: TITLE })
 
 useSeoMeta({
   description: DESCRIPTION,
-  ogTitle: 'About - Jan Kevin',
+  ogTitle: TITLE,
   ogDescription: DESCRIPTION,
   ogUrl: `${siteUrl}/about/`,
-  twitterTitle: 'About - Jan Kevin',
+  twitterTitle: TITLE,
   twitterDescription: DESCRIPTION,
 })
 
@@ -54,7 +56,7 @@ const principles = [
   <main>
     <section class="about-hero">
       <div class="container-edge">
-        <p class="eyebrow mb-6">About</p>
+        <p class="eyebrow mb-6">My story</p>
         <!--
           No hard <br /> inside either line: `text-wrap: balance` splits them
           evenly at every width, and the accent phrase is a block so it always
@@ -68,13 +70,16 @@ const principles = [
         <div class="about-lede">
           <p>
             I&rsquo;m Jan Kevin, or JKC. I&rsquo;m a full-stack developer in Cebu City, Philippines, and a
-            Software Engineer at OSL International, where I build and maintain web platforms for companies in Japan,
-            including IBC Auto and Jet Logistics. I work on both sides: the .NET APIs and the Angular front ends.
+            Senior Software Engineer at AXIALINK (formerly OSL International), where I build and maintain web
+            platforms for companies in Japan, including IBC Auto and Jet Logistics. I lead code reviews and technical
+            decisions, and I work on both sides: the .NET APIs and the Angular front ends.
           </p>
           <p>
-            I started in 2021 as a programmer at RD Pawnshop, building .NET MVC applications on SQL Server. From 2023
+            I started in 2021 as a programmer at RD Pawnshop, building .NET MVC applications on SQL Server, and led
+            the team in 2023. From 2023
             to 2025 I was an Application System Engineer at Fujitsu, working on HOPE LifeMark-HX, an electronic
-            medical record system for hospitals. I joined OSL International in 2025.
+            medical record system for hospitals. I joined AXIALINK in April 2025 as a Software Engineer, moving
+            legacy .NET services to .NET 9 and FastEndpoints, and became a Senior Software Engineer in August 2026.
           </p>
           <p>
             I also built 360&deg;FS and 3QV, the 360&deg; viewer and photo carousel plugins made for Jet Logistics and
@@ -110,11 +115,11 @@ const principles = [
           <span class="italic text-accent">or get in touch.</span>
         </h2>
         <div class="about-outro__links">
-          <NuxtLink to="/#work" class="about-link">
+          <NuxtLink to="/me/#work" class="about-link">
             Selected work
             <span aria-hidden="true">&rarr;</span>
           </NuxtLink>
-          <NuxtLink to="/#contact" class="about-link">
+          <NuxtLink to="/me/#contact" class="about-link">
             Get in touch
             <span aria-hidden="true">&rarr;</span>
           </NuxtLink>

@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { FAQS, SERVICES } from './content'
+import { FAQS, JGENTS_VIDEO, SERVICES } from './content'
 import { LANDING_SEO, landingGraph } from './seo'
 
 const base = 'https://iamjkc.space'
@@ -53,5 +55,17 @@ describe('landing SEO', () => {
     expect(offers.map((o: any) => o.itemOffered.name)).toEqual(SERVICES.map((s) => s.title))
     expect(JSON.stringify(offers)).not.toMatch(/price/i)
     expect(node('FAQPage').mainEntity.map((q: any) => q.name)).toEqual(FAQS.map((f) => f.q))
+  })
+
+  it('points the share image and the video at files that exist', () => {
+    const pub = (path: string) => join(process.cwd(), 'public', path)
+    expect(existsSync(pub(LANDING_SEO.ogImage.path))).toBe(true)
+    const video = node('VideoObject')
+    for (const url of [video.thumbnailUrl, video.contentUrl]) expect(existsSync(pub(url.slice(base.length)))).toBe(true)
+    expect(existsSync(pub(JGENTS_VIDEO.mobile))).toBe(true)
+  })
+
+  it('no longer sells Facebook or Messenger hookups: the offer is the website', () => {
+    expect(JSON.stringify([LANDING_SEO, graph])).not.toMatch(/Messenger|Meta Pixel|Facebook visitors/)
   })
 })

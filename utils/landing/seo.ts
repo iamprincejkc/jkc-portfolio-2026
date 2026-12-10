@@ -1,4 +1,4 @@
-import { BASE, CONTACT, FAQS, PROJECTS, SERVICES } from './content'
+import { BASE, CONTACT, FAQS, JGENTS_VIDEO, PROJECTS, SERVICES } from './content'
 
 /**
  * Search metadata for the landing page, and the reasoning behind it, checked
@@ -20,6 +20,8 @@ import { BASE, CONTACT, FAQS, PROJECTS, SERVICES } from './content'
  *     WebPage      ties the page to the site and the brand.
  *     OfferCatalog the services as they appear on the page, with no prices
  *                  because the page shows none.
+ *     VideoObject  the JGENTS clip, which is on the page, with its poster,
+ *                  file, length and date, so it can show in video results.
  *     FAQPage      the questions as they appear on the page. Google stopped
  *                  showing FAQ rich results on 7 May 2026, but the markup is
  *                  still valid Schema.org and describes visible content.
@@ -30,16 +32,16 @@ import { BASE, CONTACT, FAQS, PROJECTS, SERVICES } from './content'
  * has to be on the page too.
  */
 export const LANDING_SEO = {
-  title: 'Small Business Websites & Landing Pages | Jan Kevin',
+  title: 'Websites for Small Businesses | Jan Kevin, Web Developer',
   description:
-    'Fast landing pages, Facebook and Messenger integration, booking forms and business systems for small businesses. By Jan Kevin, Senior Software Engineer.',
-  socialTitle: 'Websites that turn Facebook visitors into customers',
+    'Custom websites, web platforms and booking systems for small businesses: fast, mobile-first and found on Google. By Jan Kevin, Senior Software Engineer.',
+  socialTitle: 'Websites built to win you new customers',
   robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   ogImage: {
-    path: '/images/og-business.png',
+    path: '/images/og-website.png',
     width: 1200,
     height: 630,
-    alt: 'Websites that turn Facebook visitors into customers, by Jan Kevin, Senior Software Engineer',
+    alt: 'Websites built to win you new customers, by Jan Kevin, Senior Software Engineer',
   },
   logo: { path: '/images/logo.png', width: 512, height: 512 },
 } as const
@@ -111,11 +113,13 @@ export function landingGraph(base: string) {
         image: `${base}/images/main.webp`,
         email: `mailto:${CONTACT.email}`,
         address: { '@type': 'PostalAddress', addressLocality: BASE.city, addressCountry: BASE.countryCode },
+        worksFor: { '@type': 'Organization', name: 'AXIALINK', alternateName: 'OSL International Inc.' },
         knowsAbout: [
-          'Landing pages',
+          'Website design',
           'Web development',
-          'Facebook Messenger integration',
-          'Meta Pixel',
+          'Landing pages',
+          'Web applications',
+          'Search engine optimization',
           'Google Business Profile',
           'Booking and order forms',
           'Business software',
@@ -143,6 +147,22 @@ export function landingGraph(base: string) {
           width: LANDING_SEO.ogImage.width,
           height: LANDING_SEO.ogImage.height,
         },
+      },
+      {
+        '@type': 'VideoObject',
+        '@id': id('jgents-video'),
+        name: JGENTS_VIDEO.name,
+        description: JGENTS_VIDEO.description,
+        thumbnailUrl: `${base}${JGENTS_VIDEO.poster}`,
+        contentUrl: `${base}${JGENTS_VIDEO.src}`,
+        uploadDate: JGENTS_VIDEO.uploadDate,
+        duration: JGENTS_VIDEO.duration,
+        width: JGENTS_VIDEO.width,
+        height: JGENTS_VIDEO.height,
+        inLanguage: 'en',
+        isFamilyFriendly: true,
+        creator: { '@id': id('person') },
+        isPartOf: { '@id': id('webpage') },
       },
       {
         '@type': 'FAQPage',

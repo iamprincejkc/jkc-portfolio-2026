@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { PORTFOLIO_NAV, TOOLS_NAV } from '~/utils/site-nav'
 
 const isHidden = ref(false)
 const isOpen = ref(false)
@@ -46,14 +47,9 @@ onUnmounted(() => {
     </div>
 
     <!-- Desktop inline nav -->
-    <nav class="site-header__nav-desktop">
-      <NuxtLink to="/">For businesses</NuxtLink>
-      <a href="#work">Work</a>
-      <NuxtLink to="/about/">About</NuxtLink>
-      <a href="#contact">Contact</a>
-      <NuxtLink to="/qr-generator/">QR</NuxtLink>
-      <NuxtLink to="/n8n/">n8n</NuxtLink>
-      <NuxtLink to="/public-api/">APIs</NuxtLink>
+    <!-- Full paths, so every link works from /about/ and the tool pages too. See utils/site-nav.ts. -->
+    <nav class="site-header__nav-desktop" aria-label="Main">
+      <NuxtLink v-for="l in PORTFOLIO_NAV" :key="l.to" :to="l.to">{{ l.label }}</NuxtLink>
     </nav>
 
     <!-- Desktop socials -->
@@ -66,6 +62,7 @@ onUnmounted(() => {
     <!-- Mobile hamburger button -->
     <button
       class="site-header__menu-btn"
+      data-magnetic
       :class="{ 'is-active': isOpen }"
       :aria-expanded="isOpen"
       aria-label="Toggle menu"
@@ -83,15 +80,13 @@ onUnmounted(() => {
         <p class="eyebrow">Navigation</p>
         <hr class="border-border-muted my-6" />
 
-        <nav class="menu-overlay__nav">
-          <a href="#" @click="close">Home</a>
-          <NuxtLink to="/" @click="close">For businesses</NuxtLink>
-          <a href="#work" @click="close">Work</a>
-          <NuxtLink to="/about/" @click="close">About</NuxtLink>
-          <a href="#contact" @click="close">Contact</a>
-          <NuxtLink to="/qr-generator/" @click="close">QR generator</NuxtLink>
-          <NuxtLink to="/n8n/" @click="close">n8n library</NuxtLink>
-          <NuxtLink to="/public-api/" @click="close">Public API directory</NuxtLink>
+        <nav class="menu-overlay__nav" aria-label="Main">
+          <NuxtLink v-for="l in PORTFOLIO_NAV" :key="l.to" :to="l.to" @click="close">{{ l.label }}</NuxtLink>
+        </nav>
+
+        <p class="eyebrow mt-10">Free tools</p>
+        <nav class="menu-overlay__tools" aria-label="Free tools">
+          <NuxtLink v-for="l in TOOLS_NAV" :key="l.to" :to="l.to" @click="close">{{ l.label }}</NuxtLink>
         </nav>
 
         <div class="menu-overlay__footer">
@@ -237,7 +232,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  font-size: clamp(36px, 8vw, 56px);
+  font-size: clamp(30px, 7vw, 48px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -264,8 +259,16 @@ onUnmounted(() => {
   transform: scaleX(1);
 }
 
+.menu-overlay__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 16px;
+}
+
 .menu-overlay__footer {
-  margin-top: 3rem;
+  margin-top: 2.5rem;
 }
 .menu-overlay__socials {
   display: flex;

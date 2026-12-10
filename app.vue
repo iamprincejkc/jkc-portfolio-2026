@@ -8,7 +8,8 @@ const DESCRIPTION =
 
 /** Absolute URL for the page being rendered - canonical and og:url need one. */
 const canonical = computed(() => pageUrl(String(siteUrl), route.path))
-const ogImage = computed(() => new URL('/images/main.webp', siteUrl as string).href)
+// A JPEG, not the WebP portrait: LinkedIn and several chat apps show no preview for a WebP og:image.
+const ogImage = computed(() => new URL('/images/og-profile.jpg', siteUrl as string).href)
 
 useSeoMeta({
   description: DESCRIPTION,
@@ -17,7 +18,9 @@ useSeoMeta({
   ogTitle: 'Jan Kevin - Senior Software Engineer',
   ogDescription: DESCRIPTION,
   ogImage: ogImage,
-  ogImageAlt: 'Jan Kevin',
+  ogImageAlt: 'Jan Kevin, Senior Software Engineer',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
   ogUrl: canonical,
   twitterCard: 'summary_large_image',
   twitterTitle: 'Jan Kevin - Senior Software Engineer',
@@ -42,7 +45,7 @@ useHead({
           '@id': `${String(siteUrl).replace(/\/$/, '')}/#person`,
           name: 'Jan Kevin',
           alternateName: 'JKC',
-          url: siteUrl,
+          url: `${String(siteUrl).replace(/\/$/, '')}/me/`,
           image: ogImage.value,
           jobTitle: 'Senior Software Engineer',
           description: DESCRIPTION,
@@ -52,11 +55,17 @@ useHead({
             addressLocality: 'Cebu City',
             addressCountry: 'PH',
           },
-          worksFor: { '@type': 'Organization', name: 'OSL International Inc.' },
+          worksFor: { '@type': 'Organization', name: 'AXIALINK', alternateName: 'OSL International Inc.' },
           knowsAbout: [
             '.NET',
             'C#',
+            'ASP.NET',
+            'FastEndpoints',
             'Angular',
+            'Nx monorepo',
+            'REST APIs',
+            'Microservices',
+            'Web development',
             'TypeScript',
             'SQL Server',
             'Tailwind CSS',

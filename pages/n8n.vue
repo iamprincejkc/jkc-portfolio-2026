@@ -16,7 +16,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Browse two thousand real n8n automation workflows. Search by service or trigger, read the diagram and the notes that came with it, then copy the JSON straight onto your canvas.',
+        'Browse two thousand real n8n automation workflows. Search by service or trigger, read the diagram and notes, then copy the JSON onto your canvas.',
     },
   ],
   link: [

@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
         </template>
       </h2>
 
-      <NuxtLink v-if="props.to" :to="props.to" class="pinned-cta">
+      <NuxtLink v-if="props.to" :to="props.to" class="pinned-cta" data-magnetic>
         {{ props.cta }}
         <span aria-hidden="true">&rarr;</span>
       </NuxtLink>

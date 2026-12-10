@@ -14,9 +14,12 @@ import { trackLanding } from '~/composables/useLandingAnalytics'
 
       <nav class="lp-footer__links" aria-label="More">
         <a href="/me/">About me</a>
+        <a href="/about/">My story</a>
         <a :href="CONTACT.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <a :href="CONTACT.github" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="/qr-generator/">Free QR code maker</a>
+        <a href="/n8n/">n8n workflow library</a>
+        <a href="/public-api/">Public API directory</a>
         <a :href="CONTACT.emailHref" @click="trackLanding({ event: 'contact_click', method: 'email' })">{{ CONTACT.email }}</a>
       </nav>
     </div>

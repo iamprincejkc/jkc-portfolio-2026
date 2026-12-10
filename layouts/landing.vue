@@ -34,6 +34,7 @@ useHead({
     <LandingHeader />
     <slot />
     <LandingFooter />
+    <LandingQuoteButton />
     <LandingBackToTop />
   </div>
 </template>

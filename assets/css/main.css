@@ -117,11 +117,17 @@ html.lenis body {
 /* ============================================================
    Rotating titles (vertical flip)
    ============================================================ */
+/*
+ * Each title gets a 1.3em slot. At 1.1em the italic descenders of one title
+ * (the g of "Engineer") hung into the slot below and showed as specks above
+ * the next title.
+ */
 .rotator {
+  --slot: 1.3em;
   display: inline-flex;
   flex-direction: column;
   overflow: hidden;
-  height: 1.1em;
+  height: var(--slot);
   vertical-align: bottom;
 }
 .rotator__track {
@@ -130,15 +136,15 @@ html.lenis body {
   animation: rotate-titles 9s steps(1) infinite;
 }
 .rotator__track > span {
-  height: 1.1em;
+  height: var(--slot);
   display: inline-block;
-  line-height: 1.1;
+  line-height: var(--slot);
 }
 @keyframes rotate-titles {
   0%, 30%   { transform: translateY(0); }
-  33%, 63%  { transform: translateY(-1.1em); }
-  66%, 96%  { transform: translateY(-2.2em); }
-  100%      { transform: translateY(-3.3em); }
+  33%, 63%  { transform: translateY(calc(var(--slot) * -1)); }
+  66%, 96%  { transform: translateY(calc(var(--slot) * -2)); }
+  100%      { transform: translateY(calc(var(--slot) * -3)); }
 }
 
 /* ============================================================
