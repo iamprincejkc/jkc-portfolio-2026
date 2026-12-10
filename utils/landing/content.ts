@@ -249,7 +249,6 @@ export const JGENTS_VIDEO = {
   /** ISO 8601, for the VideoObject. */
   duration: 'PT16S',
   uploadDate: '2026-12-10',
-  repo: 'https://github.com/iamprincejkc/jgents',
 } as const
 
 export interface Step {

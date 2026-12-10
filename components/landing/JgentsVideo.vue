@@ -121,11 +121,7 @@ onBeforeUnmount(() => observer?.disconnect())
           </button>
         </div>
         <figcaption class="jg__caption">
-          <span>Recorded in JGENTS's demo mode: the agents and projects are simulated.</span>
-          <a :href="JGENTS_VIDEO.repo" target="_blank" rel="noopener noreferrer" @click="trackLanding({ event: 'cta_click', cta: 'jgents_github' })">
-            JGENTS on GitHub
-            <LandingIcon name="arrow-up-right" :size="16" />
-          </a>
+          Recorded in JGENTS's demo mode: the agents and projects are simulated.
         </figcaption>
       </figure>
     </div>
@@ -236,27 +232,8 @@ onBeforeUnmount(() => observer?.disconnect())
 }
 
 .jg__caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
   margin-top: 16px;
   font-size: 14px;
   color: var(--lp-faint);
-}
-.jg__caption a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: var(--lp-ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--lp-line-strong);
-  text-underline-offset: 4px;
-}
-.jg__caption a:hover {
-  text-decoration-color: currentColor;
 }
 </style>
