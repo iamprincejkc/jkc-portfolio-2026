@@ -19,6 +19,8 @@
  * Senior Software Engineer.
  */
 
+import type { BriefAnswer } from '../../utils/landing/brief'
+
 const INK = '#17150f'
 const MUTED = '#57534a'
 const FAINT = '#8a867c'
@@ -53,7 +55,10 @@ export type ContactMessage = {
   name: string
   /** Empty when they left only a phone number. One of the two is always set. */
   email: string
+  /** Optional when they answered the landing form's questions; required otherwise. */
   message: string
+  /** The landing form's tap-to-answer questions, as labels, in order. Empty from the portfolio form. */
+  brief?: BriefAnswer[]
   /** Optional: the business they are writing about. */
   business?: string
   /** Optional: a number to call or message back on. */
@@ -109,6 +114,20 @@ export function telHref(phone: string): string {
 /** First word of a name, for a greeting. Falls back to something neutral. */
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] || 'there'
+}
+
+/**
+ * What the enquiry is about, in one line: their own words when they wrote
+ * some, otherwise their answers ("A redesign · A website · Just exploring").
+ */
+export function enquiryGist(msg: Pick<ContactMessage, 'message' | 'brief'>): string {
+  return msg.message.trim() || (msg.brief ?? []).map((a) => a.label).join(' · ')
+}
+
+/** Their answers and their message as plain lines, for the text emails and the confirmation. */
+function enquiryText(msg: ContactMessage): string {
+  const answers = (msg.brief ?? []).map((a) => `${a.short}: ${a.label}`)
+  return [...answers, ...(answers.length && msg.message ? [''] : []), ...(msg.message ? [msg.message] : [])].join('\n')
 }
 
 /** One-line inbox preview. Long messages get an ellipsis rather than a wall. */
@@ -345,6 +364,7 @@ export function renderContactEmail(msg: ContactMessage): string {
   ].join('')
 
   const rows = [
+    ...(msg.brief ?? []).map((a) => detail(a.short, escapeHtml(a.label))),
     detail('Name', escapeHtml(msg.name)),
     msg.business ? detail('Business', escapeHtml(msg.business)) : '',
     msg.email ? detail('Email', link(`mailto:${encodeURI(msg.email)}`, msg.email)) : '',
@@ -362,9 +382,8 @@ export function renderContactEmail(msg: ContactMessage): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px;border-bottom:1px solid ${LINE};">
         ${rows}
       </table>
-      ${label('Their message')}
-      ${quote(msg.message)}
-      <div style="padding:28px 0 0;font-size:0;">${actions}</div>
+      ${msg.message ? `${label('Their message')}${quote(msg.message)}` : ''}
+      <div style="padding:${msg.message ? 28 : 0}px 0 0;font-size:0;">${actions}</div>
   `)
 
   const note = msg.email
@@ -373,7 +392,7 @@ export function renderContactEmail(msg: ContactMessage): string {
 
   return shell(
     `New enquiry from ${msg.name}`,
-    `${msg.name}${msg.business ? ` (${msg.business})` : ''}: ${subjectSnippet(msg.message, 90)}`,
+    `${msg.name}${msg.business ? ` (${msg.business})` : ''}: ${subjectSnippet(enquiryGist(msg), 90)}`,
     msg.siteUrl,
     `${inner}
     ${footnote(`Sent from the contact form on <a href="${escapeHtml(msg.siteUrl)}" style="color:${FAINT};text-decoration:underline;">${escapeHtml(host)}</a>. ${note}`)}`,
@@ -389,8 +408,8 @@ export function renderContactText(msg: ContactMessage): string {
     ...(msg.email ? [`Email:    ${msg.email}`] : []),
     ...(msg.phone ? [`Phone:    ${msg.phone}`] : []),
     '',
-    'Message:',
-    msg.message,
+    'Enquiry:',
+    enquiryText(msg),
     '',
     '--',
     msg.email
@@ -450,8 +469,8 @@ export function renderAutoReply(msg: ContactMessage): string {
         ${NEXT_STEPS.map(([t, b], i) => step(i + 1, t, b)).join('')}
       </table>
 
-      ${label('Your message')}
-      ${quote(msg.message)}
+      ${label(msg.brief?.length ? 'What you told me' : 'Your message')}
+      ${quote(enquiryText(msg))}
 
       <div style="padding:28px 0 4px;font-size:0;">${button(workUrl(msg.siteUrl), 'See my recent work')}</div>
       ${paragraph('Anything to add in the meantime? Just reply to this email.', true)}
@@ -480,8 +499,8 @@ export function renderAutoReplyText(msg: ContactMessage): string {
     'What happens next:',
     ...NEXT_STEPS.map(([t, b], i) => `${i + 1}. ${t}. ${b}`),
     '',
-    'Your message:',
-    msg.message,
+    msg.brief?.length ? 'What you told me:' : 'Your message:',
+    enquiryText(msg),
     '',
     `See my recent work: ${workUrl(msg.siteUrl)}`,
     '',

@@ -1,7 +1,7 @@
 /**
  * Everything the business landing page (`/`) says, in one place.
  *
- * The page is for small business owners, most of whom arrive from a cold
+ * The page is for business owners of any size, many of whom arrive from a cold
  * email and have only a Facebook page today. So the copy is plain and in the
  * first person: it is one engineer, not an agency.
  *

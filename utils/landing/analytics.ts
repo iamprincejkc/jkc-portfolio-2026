@@ -65,6 +65,6 @@ export function gtmSrc(containerId: string): string {
 
 /** The events this page sends. `generate_lead` is a GA4 recommended event. */
 export type LandingEvent =
-  | { event: 'generate_lead'; method: 'contact_form'; has_email: boolean; has_phone: boolean }
+  | { event: 'generate_lead'; method: 'contact_form'; has_email: boolean; has_phone: boolean; need?: string }
   | { event: 'contact_click'; method: 'email' | 'messenger' | 'phone' | 'whatsapp' }
   | { event: 'cta_click'; cta: string }

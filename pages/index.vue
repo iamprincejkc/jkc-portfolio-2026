@@ -4,10 +4,11 @@ import { landingGraph, LANDING_SEO } from '~/utils/landing/seo'
 import { trackLanding } from '~/composables/useLandingAnalytics'
 
 /**
- * The home page: websites and systems for small businesses, anywhere.
+ * The home page: websites and systems for businesses of any size, anywhere.
  *
- * Who reads it: a clinic, salon, restaurant or shop owner who opened a link
- * from an email, usually on a phone, usually with only a Facebook page today.
+ * Who reads it: a business owner or manager (a clinic, a restaurant, a shop,
+ * a company) who opened a link from an email, usually on a phone, often with
+ * only a Facebook page today.
  * It answers, in order: what do I get, can he actually build it, how does it
  * work, what does it cost (a quote, negotiable), and how do I reach him.
  *
@@ -79,7 +80,7 @@ const more = SERVICES.filter((s) => !s.featured)
             <span class="lp-serif lp-hero__accent">customers.</span>
           </h1>
           <p class="lp-hero__lead">
-            I design and build fast, mobile-first websites for small businesses: what you offer, your prices and hours, and
+            I design and build fast, mobile-first websites for businesses of every size: what you offer, your prices and hours, and
             an easy way to book, order or get in touch. Found on Google, secure, and yours to keep. And when you need
             more, I build the web platform behind it too.
           </p>
@@ -118,7 +119,7 @@ const more = SERVICES.filter((s) => !s.featured)
     <section id="services" class="lp-section" aria-labelledby="services-title">
       <div class="lp-wrap">
         <p class="lp-eyebrow">What I can build for you</p>
-        <h2 id="services-title" class="lp-h2">From your first website, to the <span class="lp-serif">system</span> that runs your shop.</h2>
+        <h2 id="services-title" class="lp-h2">From your first website, to the <span class="lp-serif">system</span> that runs your business.</h2>
         <p class="lp-lead">Start with a website that shows what you offer. Add booking, Google and the rest when you are ready.</p>
 
         <div class="lp-services">
@@ -219,7 +220,7 @@ const more = SERVICES.filter((s) => !s.featured)
           <h2 id="about-title" class="lp-h2">Hi, I'm Jan Kevin.</h2>
           <p class="lp-lead">
             I'm a Senior Software Engineer based in Cebu City, Philippines. I've spent more than five years building websites
-            and business systems for companies in Japan, New Zealand and the Philippines. Now I help small businesses get found
+            and business systems for companies in Japan, New Zealand and the Philippines. Now I help businesses of every size get found
             and win customers online, wherever they are. I take on a few projects at a time, so you always talk to the person
             doing the work.
           </p>

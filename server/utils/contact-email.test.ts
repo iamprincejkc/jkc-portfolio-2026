@@ -12,6 +12,7 @@ import {
   telHref,
   withSenderName,
   autoReplySubject,
+  enquiryGist,
   renderAutoReplyText,
   subjectSnippet,
   type ContactMessage,
@@ -279,5 +280,42 @@ describe('branding', () => {
     for (const out of [renderContactEmail(base), renderContactText(base), renderAutoReply(base), renderAutoReplyText(base)]) {
       expect(out).not.toContain('\u2014')
     }
+  })
+})
+
+describe('enquiries from the landing form questions', () => {
+  const brief = [
+    { id: 'need' as const, short: 'Needs', label: 'A redesign' },
+    { id: 'today' as const, short: 'Has today', label: 'A website' },
+    { id: 'when' as const, short: 'Timing', label: 'Just exploring' },
+  ]
+  const answered: ContactMessage = { ...base, message: '', brief }
+
+  it('sums up the answers when there is no message', () => {
+    expect(enquiryGist(answered)).toBe('A redesign · A website · Just exploring')
+    expect(enquiryGist({ ...answered, message: 'Need it by June' })).toBe('Need it by June')
+  })
+
+  it('lists every answer in the notification, and skips the empty message block', () => {
+    const html = renderContactEmail(answered)
+    for (const a of brief) {
+      expect(html).toContain(a.short)
+      expect(html).toContain(a.label)
+    }
+    expect(html).not.toContain('Their message')
+    expect(renderContactText(answered)).toContain('Needs: A redesign')
+  })
+
+  it('keeps the message alongside the answers when both are given', () => {
+    const both = { ...answered, message: 'We also sell online.' }
+    expect(renderContactEmail(both)).toContain('Their message')
+    expect(renderContactText(both)).toMatch(/Timing: Just exploring\n\nWe also sell online\./)
+  })
+
+  it('echoes the answers back in the confirmation', () => {
+    const html = renderAutoReply(answered)
+    expect(html).toContain('What you told me')
+    expect(html).toContain('Has today: A website')
+    expect(renderAutoReplyText(answered)).toContain('Timing: Just exploring')
   })
 })

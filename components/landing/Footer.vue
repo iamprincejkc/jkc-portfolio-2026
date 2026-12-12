@@ -9,7 +9,7 @@ import { trackLanding } from '~/composables/useLandingAnalytics'
       <div>
         <p class="lp-footer__name">Jan Kevin</p>
         <p class="lp-footer__muted">Senior Software Engineer, based in {{ BASE.city }}, {{ BASE.country }}</p>
-        <p class="lp-footer__muted lp-footer__areas">Websites and business systems for small businesses, wherever they are.</p>
+        <p class="lp-footer__muted lp-footer__areas">Websites and business systems for businesses of every size, wherever they are.</p>
       </div>
 
       <nav class="lp-footer__links" aria-label="More">

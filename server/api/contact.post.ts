@@ -1,5 +1,7 @@
+import type { H3Event } from 'h3'
 import {
   autoReplySubject,
+  enquiryGist,
   fallbackSender,
   formatReceived,
   isUnverifiedDomain,
@@ -12,6 +14,8 @@ import {
   type ContactMessage,
 } from '../utils/contact-email'
 import { consume } from '../utils/rate-limit'
+import { readBrief } from '../../utils/landing/brief'
+import { renderFormResult } from '../utils/form-result'
 
 /**
  * Contact form submissions, handled directly.
@@ -35,7 +39,27 @@ const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 /** Also loose: an optional plus, then digits with the usual spaces, dashes and brackets. */
 const PHONE_PATTERN = /^\+?[\d\s().-]{7,25}$/
 
+/*
+ * The landing form posts JSON from Vue. Without JavaScript it is an ordinary
+ * HTML form, so it arrives urlencoded and the visitor is looking at whatever
+ * this returns: answer that with a small page rather than raw JSON.
+ */
 export default defineEventHandler(async (event) => {
+  const type = getRequestHeader(event, 'content-type') ?? ''
+  const isFormPost = /application\/x-www-form-urlencoded|multipart\/form-data/i.test(type)
+  if (!isFormPost) return handle(event)
+
+  setResponseHeader(event, 'content-type', 'text/html; charset=utf-8')
+  try {
+    await handle(event)
+    return renderFormResult({ ok: true })
+  } catch (error: any) {
+    setResponseStatus(event, error?.statusCode || 500)
+    return renderFormResult({ ok: false, message: error?.statusMessage || 'Could not send your message.' })
+  }
+})
+
+async function handle(event: H3Event) {
   const config = useRuntimeConfig()
 
   // Coerced: Nuxt parses env with `destr`, so values are not guaranteed strings.
@@ -77,9 +101,15 @@ export default defineEventHandler(async (event) => {
   // in for the email. The business name is optional context.
   const phone = text(body?.phone, 40)
   const business = text(body?.business, 200)
+  // The landing form's tap-to-answer questions. Only offered values survive.
+  const brief = readBrief(body)
 
-  if (!name || !message) {
-    throw createError({ statusCode: 400, statusMessage: 'Please add your name and a short message.' })
+  if (!name) {
+    throw createError({ statusCode: 400, statusMessage: 'Please add your name.' })
+  }
+  // The answers say what they need, so a message is optional when they gave them.
+  if (!message && !brief.length) {
+    throw createError({ statusCode: 400, statusMessage: 'Please add a short message.' })
   }
   if (!email && !phone) {
     throw createError({ statusCode: 400, statusMessage: 'Please leave an email or a phone number so I can reply.' })
@@ -95,6 +125,7 @@ export default defineEventHandler(async (event) => {
     name,
     email,
     message,
+    brief,
     business,
     phone,
     // Rendered in JKC's own timezone; toUTCString would show GMT, which is
@@ -120,7 +151,7 @@ export default defineEventHandler(async (event) => {
         from: sender,
         to: [to],
         // Carry a snippet so the inbox list says what the message is about.
-        subject: `${name}: ${subjectSnippet(message)}`,
+        subject: `${name}: ${subjectSnippet(enquiryGist(payload))}`,
         html: renderContactEmail(payload),
         text: renderContactText(payload),
         // Replying reaches the sender rather than our own address. With only a
@@ -203,6 +234,7 @@ export default defineEventHandler(async (event) => {
         email,
         phone,
         message,
+        ...Object.fromEntries(brief.map((a) => [a.id, a.label])),
       }).toString(),
     })
   } catch (error) {
@@ -210,4 +242,4 @@ export default defineEventHandler(async (event) => {
   }
 
   return { ok: true }
-})
+}

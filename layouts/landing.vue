@@ -3,7 +3,7 @@
  * Chrome for the business landing page at `/`.
  *
  * The portfolio (now at /me) is dark-only and built for scroll theatre. This
- * page is for a clinic or salon owner opening a link from an email on their
+ * page is for a business owner opening a link from an email on their
  * phone, so it is light or dark to match their phone, scrolls natively, and
  * keeps one action in reach: get in touch.
  *

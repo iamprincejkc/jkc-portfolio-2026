@@ -32,9 +32,9 @@ import { BASE, CONTACT, FAQS, JGENTS_VIDEO, PROJECTS, SERVICES } from './content
  * has to be on the page too.
  */
 export const LANDING_SEO = {
-  title: 'Websites for Small Businesses | Jan Kevin, Web Developer',
+  title: 'Websites and Web Platforms for Business | Jan Kevin',
   description:
-    'Custom websites, web platforms and booking systems for small businesses: fast, mobile-first and found on Google. By Jan Kevin, Senior Software Engineer.',
+    'Custom websites, web platforms and booking systems for any business: fast, mobile-first and found on Google. By Jan Kevin, Senior Software Engineer.',
   socialTitle: 'Websites built to win you new customers',
   robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   ogImage: {
