@@ -15,7 +15,8 @@ import {
 } from '../utils/contact-email'
 import { consume } from '../utils/rate-limit'
 import { readBrief } from '../../utils/landing/brief'
-import { renderFormResult } from '../utils/form-result'
+import { renderNoScriptPage } from '../utils/form-result'
+import { checkFormToken } from '../utils/form-token'
 
 /**
  * Contact form submissions, handled directly.
@@ -40,23 +41,21 @@ const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const PHONE_PATTERN = /^\+?[\d\s().-]{7,25}$/
 
 /*
- * The landing form posts JSON from Vue. Without JavaScript it is an ordinary
- * HTML form, so it arrives urlencoded and the visitor is looking at whatever
- * this returns: answer that with a small page rather than raw JSON.
+ * Both forms post JSON from Vue, with a token from /api/contact/token.
+ *
+ * A plain form post (urlencoded or multipart) is either a person with
+ * JavaScript off or, far more often, spam software that parsed the HTML and
+ * posted the fields itself. It never carries a token, so it is never sent:
+ * it gets a short page pointing to email instead, which is honest to the
+ * person and useless to the bot.
  */
 export default defineEventHandler(async (event) => {
   const type = getRequestHeader(event, 'content-type') ?? ''
-  const isFormPost = /application\/x-www-form-urlencoded|multipart\/form-data/i.test(type)
-  if (!isFormPost) return handle(event)
+  if (!/application\/x-www-form-urlencoded|multipart\/form-data/i.test(type)) return handle(event)
 
+  console.warn('[contact] Dropped a plain form post (no JavaScript, so no token).')
   setResponseHeader(event, 'content-type', 'text/html; charset=utf-8')
-  try {
-    await handle(event)
-    return renderFormResult({ ok: true })
-  } catch (error: any) {
-    setResponseStatus(event, error?.statusCode || 500)
-    return renderFormResult({ ok: false, message: error?.statusMessage || 'Could not send your message.' })
-  }
+  return renderNoScriptPage()
 })
 
 async function handle(event: H3Event) {
@@ -93,6 +92,22 @@ async function handle(event: H3Event) {
   // Honeypot: a human never sees this field, so anything in it is a bot.
   // Answer 200 so the bot believes it succeeded and does not retry.
   if (text(body?.['bot-field'], 100)) return { ok: true }
+
+  /*
+   * Proof the page sent it; see server/utils/form-token.ts. A bad or missing
+   * token is a bot, so it gets the same quiet "ok" as the honeypot. Only an
+   * expired one, which a real page left open for hours could hold, is told
+   * so - and the forms fetch a fresh token before that can happen.
+   */
+  const token = checkFormToken(body?.token, apiKey)
+  if (token === 'expired') {
+    throw createError({ statusCode: 400, statusMessage: 'This page has been open a while. Please reload it and send again.' })
+  }
+  if (token !== 'ok') {
+    // The reason only: never the sender's details, which may be a real person's.
+    console.warn(`[contact] Dropped a submission: token ${token}.`)
+    return { ok: true }
+  }
 
   const name = text(body?.name, 200)
   const email = text(body?.email, 320)

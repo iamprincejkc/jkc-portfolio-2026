@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { BASE, CONTACT } from '~/utils/landing/content'
 import { BRIEF_QUESTIONS, type BriefQuestion } from '~/utils/landing/brief'
 import { trackLanding } from '~/composables/useLandingAnalytics'
+import { useFormToken } from '~/composables/useFormToken'
 
 /**
  * The enquiry form for business owners: three tap-to-answer questions, one
@@ -15,8 +16,9 @@ import { trackLanding } from '~/composables/useLandingAnalytics'
  * Progressive enhancement: the prerendered HTML is one ordinary form with
  * every question showing, `action="/api/contact"`, and native validation. Only
  * once Vue has mounted does it become the one-card-at-a-time flow. Without
- * JavaScript it still posts, and the server answers a plain form post with a
- * short HTML page instead of JSON.
+ * JavaScript the server does not send it (a plain post has no token, and is
+ * almost always spam software; see server/utils/form-token.ts) and answers
+ * with a short page pointing to email.
  *
  * Every field name must also exist in public/forms.html, which is how Netlify
  * Forms learns the form's shape for the archive copy.
@@ -26,6 +28,7 @@ type Answers = Record<BriefQuestion['id'], string>
 const emptyAnswers = (): Answers => ({ need: '', today: '', when: '' })
 const emptyDetails = () => ({ name: '', business: '', email: '', phone: '', message: '' })
 
+const formToken = useFormToken()
 const answers = ref<Answers>(emptyAnswers())
 const form = ref(emptyDetails())
 const botField = ref('')
@@ -121,9 +124,10 @@ async function submit() {
   status.value = 'sending'
   error.value = ''
   try {
+    const token = await formToken.get()
     await $fetch('/api/contact', {
       method: 'POST',
-      body: { ...form.value, ...answers.value, 'bot-field': botField.value },
+      body: { ...form.value, ...answers.value, token, 'bot-field': botField.value },
     })
     trackLanding({
       event: 'generate_lead',
@@ -225,6 +229,8 @@ const messenger = CONTACT.messenger ? `https://m.me/${CONTACT.messenger}` : ''
         method="post"
         :novalidate="enhanced"
         aria-label="Enquiry"
+        @focusin="formToken.prime"
+        @pointerdown="formToken.prime"
         @submit.prevent="submit"
       >
         <!-- Spam trap: hidden from people, filled in by bots. -->

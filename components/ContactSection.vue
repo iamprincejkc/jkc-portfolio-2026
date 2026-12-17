@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useFormToken } from '~/composables/useFormToken'
+
+const formToken = useFormToken()
 
 const form = ref({ name: '', email: '', message: '' })
 const status = ref<'' | 'sending' | 'sent' | 'error'>('')
@@ -25,12 +28,15 @@ async function submit(e: Event) {
   error.value = ''
 
   try {
+    // Proof the page sent it, not a bot posting the fields; see server/utils/form-token.ts.
+    const token = await formToken.get()
     await $fetch('/api/contact', {
       method: 'POST',
       body: {
         name: form.value.name,
         email: form.value.email,
         message: form.value.message,
+        token,
         'bot-field': botField.value,
       },
     })
@@ -98,6 +104,8 @@ async function submit(e: Event) {
           method="POST"
           data-netlify="true"
           netlify-honeypot="bot-field"
+          @focusin="formToken.prime"
+          @pointerdown="formToken.prime"
           @submit="submit"
         >
           <input type="hidden" name="form-name" value="contact" />
