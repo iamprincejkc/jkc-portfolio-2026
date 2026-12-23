@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -65,5 +65,22 @@ describe('content security policy', () => {
     for (const relay of relays) expect(connect.split(' ')).toContain(relay)
     const allowedSockets = connect.split(' ').filter((s) => s.startsWith('wss://'))
     expect(allowedSockets.sort()).toEqual([...relays].sort())
+  })
+
+  it('lets only the car teardown run WebAssembly, and gives it nothing outside this site', () => {
+    const toml = readFileSync(resolve(root, 'netlify.toml'), 'utf8').replace(/\r\n/g, '\n')
+    const rule = toml.split('[[headers]]').find((r) => r.includes('for = "/teardown/*"')) ?? ''
+    const policy = /Content-Security-Policy = "([^"]+)"/.exec(rule)?.[1] ?? ''
+    expect(directive(policy, 'script-src')).toBe("script-src 'self' 'wasm-unsafe-eval'")
+    expect(policy).not.toMatch(/https?:|wss?:/)
+    expect(policy).toContain("frame-ancestors 'none'")
+    expect(rule).toContain('X-Robots-Tag = "noindex')
+    expect(tomlPolicy()).not.toContain('wasm-unsafe-eval')
+
+    // The policy has no 'unsafe-inline' for scripts, so the page must not carry one.
+    const page = readFileSync(resolve(root, 'public/teardown/index.html'), 'utf8')
+    expect(page).not.toMatch(/<script(?![^>]*\ssrc=)/)
+    for (const [, file] of page.matchAll(/(?:src|href)="(\/teardown\/[^"]+)"/g))
+      expect(existsSync(resolve(root, `public${file}`)), file).toBe(true)
   })
 })

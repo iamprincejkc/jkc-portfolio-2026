@@ -20,6 +20,7 @@ export default defineEventHandler((event) => {
     'Disallow: /gallery',
     'Disallow: /evently',
     'Disallow: /monthsary',
+    'Disallow: /teardown',
     '',
     '# The workflow library is one page backed by ~2,000 JSON files. The page',
     '# is worth indexing; the data behind it is not - it has no title, nothing',

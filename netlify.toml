@@ -68,6 +68,24 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
 
+# The car teardown (public/teardown, built from Personal/Teardown): unlisted, and
+# with a policy of its own. A folder's rule replaces the `/*` one for the same
+# header, so this is the whole policy and not an addition. It allows less than
+# the site does - nothing outside this origin, no inline script - except for
+# 'wasm-unsafe-eval', which the 3D model's decompressor needs. That one stays
+# out of the site-wide policy on purpose.
+[[headers]]
+  for = "/teardown/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; media-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests"
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# Its files are named by content hash, so they never change under one name.
+[[headers]]
+  for = "/teardown/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # Images that emails load from this site: the contact-form emails (logo,
 # headshot) and the outreach emails (headshot, website card). The `/*` rule's
 # `Cross-Origin-Resource-Policy: same-site` stops any page or mail app on

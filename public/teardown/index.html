@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0c0d">
+<meta name="description" content="An interactive 3D teardown of a sports saloon. Take it apart, click any part, and hear how it works.">
+<title>Sports saloon, taken apart</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141516'/%3E%3Cpath d='M9 8h14M9 16h14M9 24h14' stroke='%23e8b36a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="/teardown/assets/index-CNM6GFSP.js"></script>
+  <link rel="stylesheet" crossorigin href="/teardown/assets/index-BnMcCBWN.css">
+</head>
+<body data-view="start">
+<canvas id="view" tabindex="-1" aria-label="3D model of the car. Drag to turn it, scroll to zoom, click a part to open it."></canvas>
+
+<header id="brand"><h1>Sports saloon</h1><p>20 parts, one machine</p></header>
+
+<nav id="parts" aria-label="Parts">
+  <button id="partsToggle" class="glass chip" aria-expanded="false" aria-controls="partList">Parts</button>
+  <ol id="partList"></ol>
+</nav>
+
+<div id="tip" aria-hidden="true"></div>
+<div id="badge" class="glass" aria-hidden="true"></div>
+
+<section id="caption" class="glass" aria-label="Introduction">
+  <p class="script" id="introScript"></p>
+  <div class="row"><button class="icon" data-act="toggle"></button><button class="icon" data-act="replay"></button><button class="text" data-act="skip">Close</button></div>
+</section>
+
+<aside id="panel" class="glass" aria-labelledby="partTitle">
+  <div class="head"><button class="text" id="back" data-act="back"></button><span id="count"></span></div>
+  <h2 id="partTitle" tabindex="-1"></h2>
+  <dl id="facts"></dl>
+  <div id="scroller"><p class="script" id="script"></p></div>
+  <p id="novoice" hidden>No voiceover recorded for this part yet. The script runs at reading pace.</p>
+  <div id="bar" role="progressbar" aria-label="Narration" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div class="controls">
+    <button class="icon" data-act="prev"></button><button class="icon" data-act="replay"></button>
+    <button class="icon main" data-act="toggle"></button>
+    <button class="icon" data-act="mute"></button><button class="icon" data-act="next"></button>
+  </div>
+</aside>
+
+<footer id="dock" class="glass">
+  <label for="explode">Assembled</label>
+  <input id="explode" type="range" min="0" max="1000" value="0" step="1" aria-label="Take the car apart" aria-valuetext="Assembled">
+  <span aria-hidden="true">Apart</span>
+  <button class="icon" data-act="mute"></button>
+</footer>
+
+<main id="start">
+  <div>
+    <h2>Sports saloon, taken apart</h2>
+    <p>Pull the slider to separate the car. Click any part to see how it works, with narration.</p>
+    <button id="go" disabled><span>Loading</span></button>
+    <p id="fail" role="alert" hidden></p>
+    <p class="credit">Narration made with elevenlabs.io</p>
+  </div>
+</main>
+</body>
+</html>

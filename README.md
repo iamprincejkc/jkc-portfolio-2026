@@ -341,6 +341,13 @@ Its path data is in `utils/monthsary/cake.json` verbatim apart from whitespace.
 
 To change the letter shown after the candle, edit `MESSAGE` at the top of `pages/monthsary.vue`: `title` is its heading, `body` the rest, and an empty `body` shows no letter.
 
+## Car teardown (`/teardown/`)
+
+A narrated 3D car you can take apart, prebuilt in `Personal/Teardown` and published into `public/teardown/` with `npm run publish:portfolio` there.
+Never hand-edit that folder.
+It is public but unlisted: `noindex`, disallowed in `robots.txt` and absent from the sitemap.
+It has a content security policy of its own in `netlify.toml`, because its model decompressor needs WebAssembly and the rest of the site does not.
+
 ## Evently shared worlds (`/evently/create.html`)
 
 `/evently/` is a prebuilt Three.js bundle from `Personal/Evently`, published into
